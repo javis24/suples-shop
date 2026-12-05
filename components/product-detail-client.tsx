@@ -6,6 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
+import { ProductActions, ProductRating, ProductToolsNav } from "@/components/product-tools-provider";
+import { ProductReviews } from "@/components/product-reviews";
 
 type ProductDetail = {
   id: number;
@@ -92,6 +94,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
         </div>
       </header>
 
+      <div className="shop-container"><ProductToolsNav /></div>
       <div className="product-detail-category-bar">
         <div className="shop-container">
           <Link href="/">Inicio</Link><span>/</span>
@@ -112,6 +115,8 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
         <article className="product-detail-info">
           <span className="product-detail-category">{product.category.name}</span>
           <h1>{product.name}</h1>
+          <ProductRating productId={product.id} />
+          <ProductActions productId={product.id} />
           <div className="product-detail-meta"><span>SKU: {variant?.sku}</span>{product.brand ? <span>Marca: {product.brand.name}</span> : null}</div>
 
           <div className="product-detail-price"><strong>{money.format(Number(variant?.price ?? 0))}</strong>{hasOffer ? <><del>{money.format(Number(variant.compareAtPrice))}</del><span>Ahorras {discount}%</span></> : null}</div>
@@ -151,6 +156,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
         <p>{product.description || "Próximamente agregaremos la descripción completa, beneficios y modo de uso de este producto."}</p>
       </section>
 
+      <div className="shop-container"><ProductReviews productId={product.id} /></div>
       <footer className="shop-footer"><div className="shop-container"><Link className="shop-logo shop-logo-footer" href="/" aria-label="Suples Shop, inicio"><Image className="shop-logo-image shop-logo-image-dark" src="/suples-shop-logo-dark.jpeg" alt="Suples Shop" fill sizes="185px" /></Link><p>Suplementos deportivos para toda la familia deportista.</p><Link href="/dashboard/products">Administrar productos</Link></div></footer>
     </main>
   );
