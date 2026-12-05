@@ -131,6 +131,7 @@ model Product {
   brand          Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
   variants       ProductVariant[]
   images         ProductImage[]
+  reviews        ProductReview[]
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -346,6 +347,7 @@ model Order {
   statusHistory       OrderStatusHistory[]
   inventoryMovements  InventoryMovement[]
   whatsappLogs        OrderWhatsAppLog[]
+  reviewInvitation    ReviewInvitation?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
@@ -450,4 +452,46 @@ model Setting {
   updatedAt DateTime @updatedAt
 
   @@index([group, public])
+}
+
+enum ProductReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model ReviewInvitation {
+  id          Int             @id @default(autoincrement())
+  orderId     Int             @unique
+  tokenHash   String          @unique @db.VarChar(64)
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  issuedById  Int
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  reviews     ProductReview[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([expiresAt])
+}
+
+model ProductReview {
+  id             Int                 @id @default(autoincrement())
+  invitationId   Int
+  productId      Int
+  rating         Int                 @db.UnsignedTinyInt
+  displayName    String              @db.VarChar(60)
+  comment        String              @db.Text
+  status         ProductReviewStatus @default(PENDING)
+  moderationNote String?             @db.VarChar(500)
+  moderatedById  Int?
+  moderatedAt    DateTime?
+  invitation     ReviewInvitation    @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  product        Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([invitationId, productId])
+  @@index([productId, status, createdAt])
+  @@index([status, createdAt])
 }

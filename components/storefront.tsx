@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { useCart } from "@/components/cart-provider";
+import { ProductActions, ProductRating, ProductToolsNav } from "@/components/product-tools-provider";
 
 type Category = {
   id: number;
@@ -337,6 +338,7 @@ export function Storefront() {
         </div>
       </header>
 
+      <div className="shop-container"><ProductToolsNav /></div>
       <div className="shop-category-bar">
         <div className="shop-container">
           <strong>Suplementos deportivos</strong>
@@ -620,6 +622,8 @@ export function Storefront() {
                           {product.name}
                         </Link>
                       </h2>
+                      <ProductRating productId={product.id} />
+                      <ProductActions productId={product.id} />
                       <p className="shop-product-variant">
                         {product.brand?.name ||
                           variant?.presentation ||

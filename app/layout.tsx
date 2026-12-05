@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CartProvider } from "@/components/cart-provider";
+import { ProductToolsProvider } from "@/components/product-tools-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es">
       <body>
-        <CartProvider>{children}</CartProvider>
+        <CartProvider><ProductToolsProvider>{children}</ProductToolsProvider></CartProvider>
       </body>
     </html>
   );
