@@ -2,6 +2,7 @@
 
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { OrderPromotionPanel } from "@/components/order-promotion-panel";
 import { allowedNextStages } from "@/lib/order-stages";
 import { AdminSidebar, type AdminSidebarUser } from "@/components/admin-sidebar";
 
@@ -161,12 +162,6 @@ export function OrderAdminClient() {
     }
   }, [appliedQuery, page, paymentStatus, status, user]);
 
-  useEffect(() => {
-    request<AdminSidebarUser>("/api/auth/me")
-      .then((result) => setUser(result.data))
-      .catch(() => router.replace("/dashboard"));
-  }, [router]);
-
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     // La consulta se repite únicamente cuando cambian los filtros o la página.
@@ -174,7 +169,7 @@ export function OrderAdminClient() {
   }, [loadOrders]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  async function openOrder(id: number) {
+  const openOrder = useCallback(async (id: number) => {
     setBusy(true);
     setNotice("");
     setCustomerWhatsAppUrl("");
@@ -205,7 +200,13 @@ export function OrderAdminClient() {
     } finally {
       setBusy(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    request<AdminSidebarUser>("/api/auth/me")
+      .then((result) => { setUser(result.data); const order = Number(new URLSearchParams(window.location.search).get("order")); if (Number.isSafeInteger(order) && order > 0) void openOrder(order); })
+      .catch(() => router.replace("/dashboard"));
+  }, [router, openOrder]);
 
   async function saveOrderStatus(event: FormEvent) {
     event.preventDefault();
@@ -420,6 +421,7 @@ export function OrderAdminClient() {
                   <div><small>Pago</small><strong>{paymentLabels[selected.paymentStatus]}</strong></div>
                 </div>
 
+                {user.role === "ADMIN" ? <OrderPromotionPanel key={selected.id + ":" + selected.total + ":" + selected.status + ":" + selected.paymentStatus} orderId={selected.id} onChanged={() => { setCustomerWhatsAppUrl(""); void openOrder(selected.id); void loadOrders(); }} /> : null}
                 <section className="order-section">
                   <h3>Estado y pago</h3>
                   <form className="order-status-form" onSubmit={saveOrderStatus}>

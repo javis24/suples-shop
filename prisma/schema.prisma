@@ -348,6 +348,7 @@ model Order {
   inventoryMovements  InventoryMovement[]
   whatsappLogs        OrderWhatsAppLog[]
   reviewInvitation    ReviewInvitation?
+  promotion           OrderPromotion?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
@@ -494,4 +495,19 @@ model ProductReview {
   @@unique([invitationId, productId])
   @@index([productId, status, createdAt])
   @@index([status, createdAt])
+}
+
+model OrderPromotion {
+  id                  Int      @id @default(autoincrement())
+  orderId             Int      @unique
+  active              Boolean  @default(true)
+  variantIds          Json
+  amount              Decimal  @db.Decimal(12, 2)
+  qualifyingPurchases Int
+  periodStart         DateTime
+  authorizedById      Int
+  reason              String   @db.VarChar(180)
+  order               Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }

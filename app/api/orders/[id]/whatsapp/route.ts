@@ -8,7 +8,7 @@ export async function POST(_request: Request, context: Context) {
   try {
     const user = await requireUser(["ADMIN", "STAFF"]);
     const id = parseId((await context.params).id);
-    const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
+    const order = await prisma.order.findUnique({ where: { id }, include: { items: true, promotion: true } });
     if (!order) throw new ApiError(404, "Pedido no encontrado");
     const whatsapp = buildCustomerWhatsApp(order);
     if (!whatsapp.url) throw new ApiError(409, "El cliente no tiene un número de WhatsApp válido.");

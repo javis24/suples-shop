@@ -30,6 +30,8 @@ export async function PUT(request: Request, context: Context) {
         include: { items: true, coupon: true },
       });
       if (!existing) throw new ApiError(404, "Pedido no encontrado");
+      const promotion = await tx.orderPromotion.findUnique({ where: { orderId: id } });
+      if (promotion?.active) throw new ApiError(409, "Un administrador debe retirar el descuento de cliente frecuente antes de editar productos y volver a autorizarlo después.");
       if (existing.microsipIncludedAt) throw new ApiError(409, "Este pedido ya está incluido en Microsip. Sus productos no pueden editarse aquí; registra la cancelación/devolución en Microsip y actualiza el Excel.");
       if (
         existing.paymentStatus === "PAID" ||

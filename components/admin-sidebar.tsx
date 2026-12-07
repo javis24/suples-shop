@@ -6,7 +6,7 @@ export type AdminSidebarUser = {
 };
 
 type Props = {
-  active: "dashboard" | "products" | "orders" | "reviews";
+  active: "dashboard" | "products" | "orders" | "reviews" | "promotions";
   user: AdminSidebarUser;
 };
 
@@ -38,6 +38,7 @@ export function AdminSidebar({ active, user }: Props) {
           <span>◉</span> Pedidos
         </Link>
         {user.role === "ADMIN" ? <Link className={active === "reviews" ? "active" : ""} href="/dashboard/reviews"><span>★</span> Valoraciones</Link> : null}
+        {user.role === "ADMIN" ? <Link className={active === "promotions" ? "active" : ""} href="/dashboard/promotions"><span>◆</span> Promociones</Link> : null}
       </nav>
 
       <div className="sidebar-profile">

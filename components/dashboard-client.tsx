@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { LoyaltyAlerts } from "@/components/loyalty-alerts";
 import { CatalogImport } from "@/components/catalog-import";
 import Link from "next/link";
 import { AdminSidebar } from "@/components/admin-sidebar";
@@ -131,6 +132,8 @@ export function DashboardClient() {
         <section className="metrics" id="resumen">
           {metricCards.map(([label, value, detail], index) => <article key={label}><span className={`metric-icon metric-${index}`}>{["↗", "◆", "$", "!"][index]}</span><p>{label}</p><strong>{value}</strong><small>{detail}</small></article>)}
         </section>
+
+        {dashboard.user.role === "ADMIN" ? <LoyaltyAlerts compact /> : null}
 
         <section className="admin-grid">
           <article className="panel import-panel" id="importar">

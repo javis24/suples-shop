@@ -11,12 +11,14 @@ type OrderForWhatsApp = {
   shipping?: unknown;
   subtotal?: unknown;
   discount?: unknown;
+  promotion?: { active: boolean; variantIds: unknown } | null;
   status?: string;
   carrier?: string | null;
   trackingNumber?: string | null;
   total: unknown;
   shippingAddress: unknown;
   items: Array<{
+    variantId?: number | null;
     productName: string;
     variantName: string | null;
     quantity: number;
@@ -71,9 +73,10 @@ function addressLine(address: unknown) {
 
 export function buildOrderWhatsApp(order: OrderForWhatsApp, config: StoreWhatsAppConfig) {
   const businessPhone = normalizePhone(config.businessPhone);
+  const selected = order.promotion?.active && Array.isArray(order.promotion.variantIds) ? new Set(order.promotion.variantIds) : new Set();
   const lines = order.items.map(
     (item) =>
-      `• ${item.quantity} × ${item.productName}${item.variantName ? ` (${item.variantName})` : ""}\n  ${money.format(Number(item.unitPrice))} c/u — ${money.format(Number(item.lineTotal))}`,
+      `• ${item.quantity} × ${item.productName}${item.variantName ? ` (${item.variantName})` : ""}\n  ${money.format(Number(item.unitPrice))} c/u — ${money.format(Number(item.lineTotal))}${selected.has(item.variantId) ? `\n  Cliente frecuente: -${money.format(50)} por unidad (-${money.format(50 * item.quantity)} en esta línea)` : ""}`,
   );
 
   const address =
@@ -108,6 +111,7 @@ export function buildOrderWhatsApp(order: OrderForWhatsApp, config: StoreWhatsAp
     "*PRODUCTOS*",
     ...lines,
     "",
+    ...(Number(order.discount ?? 0) > 0 ? [`Subtotal de productos: ${money.format(Number(order.subtotal ?? 0))}`, `Descuento autorizado: -${money.format(Number(order.discount))}`] : []),
     ...(order.shippingQuoted === false
       ? [`*TOTAL DE PRODUCTOS: ${money.format(Number(order.total))}*`, "Envío a domicilio: costo por confirmar. No incluido en este importe."]
       : [`Envío: ${money.format(Number(order.shipping ?? 0))}`, `*TOTAL: ${money.format(Number(order.total))}*`]),
