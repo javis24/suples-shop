@@ -10,7 +10,7 @@ type PublicRow = PriceReviewRow;
 const labels: Record<PublicRow["status"], string> = {
   change: "Listo para actualizar",
   same: "Mismo precio",
-  missing: "Sin coincidencia",
+  missing: "Sin coincidencia vigente",
   ambiguous: "Varias coincidencias",
   duplicate: "Nombre repetido en el Excel",
   invalid: "Nombre o precio inválido",
@@ -74,7 +74,7 @@ export function PriceOnlyImport({ onImported }: { onImported: () => Promise<void
   return <details className={styles.priceOnly}>
     <summary>Actualizar solo precios</summary>
     <form className={styles.form} onSubmit={submit}>
-      <p>Usa un Excel con <strong>Producto</strong> y <strong>Precio</strong> en las columnas A y B. Escribe el nombre completo tal como está en el catálogo. Se respetan mayúsculas, acentos, espacios y puntuación.</p>
+      <p>Usa un Excel con <strong>Producto</strong> y <strong>Precio</strong> en las columnas A y B. La búsqueda se hace en el catálogo vigente y respeta mayúsculas, acentos, espacios y puntuación.</p>
       <label className={styles.field}>Lista de precios (.xlsx)
         <input type="file" accept=".xlsx" required disabled={busy} onChange={event => {
           setFile(event.target.files?.[0] ?? null);
@@ -85,6 +85,9 @@ export function PriceOnlyImport({ onImported }: { onImported: () => Promise<void
       {review && <section className={styles.review} aria-label="Revisión de precios">
         <h3>Revisión de precios</h3>
         <p>{changes.length} por actualizar · {same} con el mismo precio · {issues.length} por revisar.</p>
+        {changes.length === 0 && <p>{same > 0
+          ? "Las coincidencias únicas ya tienen el precio del Excel."
+          : "Ninguna fila tiene una coincidencia vigente única."}</p>}
         {issues.length > 0 && <section>
           <h4>Filas que requieren revisión</h4>
           <PriceRows rows={issues} />
@@ -101,7 +104,7 @@ export function PriceOnlyImport({ onImported }: { onImported: () => Promise<void
       <p className={styles.notice} role="status">{busy ? "Procesando la lista de precios…" : message}</p>
       <button className="primary-admin-action import-new-action" type="submit"
         disabled={busy || !file || Boolean(review && !changes.length)}>
-        {review ? `Aplicar ${changes.length} cambios de precio` : "Revisar lista de precios"}
+        {review ? (changes.length ? `Aplicar cambios de precio (${changes.length})` : "Sin cambios de precio") : "Revisar lista de precios"}
       </button>
     </form>
   </details>;

@@ -50,6 +50,8 @@ async function findPrices(input: PriceInput[], db: Prisma.TransactionClient) {
     const inNames = names.slice(index, index + 250);
     const candidates = await db.productVariant.findMany({
       where: {
+        active: true,
+        product: { status: "ACTIVE" },
         OR: [
           { microsipName: { in: inNames } },
           { microsipName: null, product: { name: { in: inNames } } },

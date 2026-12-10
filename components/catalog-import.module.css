@@ -17,9 +17,11 @@
 .priceOnly summary { cursor:pointer; font-size:14px; font-weight:700; color:#173a2d; }
 .priceOnly[open]>summary { margin-bottom:12px; }
 .priceOnly h4 { margin:0 0 8px; font-size:14px; }
+.priceOnly .review > section,.priceOnly .review > details { min-width:0; }
 .priceRows { max-height:330px; overflow:auto; border:1px solid #c9d6cf; border-radius:6px; background:white; }
 .priceRows table { width:100%; min-width:560px; border-collapse:collapse; font-size:13px; text-align:left; }
 .priceRows th,.priceRows td { padding:8px 10px; border-bottom:1px solid #e5ece8; }
+.priceRows tbody th { font-size:inherit; color:inherit; text-transform:none; letter-spacing:normal; white-space:pre-wrap; }
 .priceRows td:nth-child(3),.priceRows td:nth-child(4) { white-space:nowrap; }
 .priceRows thead { position:sticky; top:0; background:#e8f1ea; }
 @media(max-width:600px) { .review { padding:12px; } .order { gap:10px; } }
