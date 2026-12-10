@@ -1,5 +1,6 @@
 "use client";
 import { type FormEvent, useState } from "react";
+import { PriceOnlyImport } from "./price-only-import";
 import styles from "./catalog-import.module.css";
 
 type Order = {
@@ -54,7 +55,7 @@ export function CatalogImport({ onImported }: { onImported: () => Promise<void> 
     } finally { setBusy(false); }
   }
   const pendingUnits = preview?.orders.filter(order => !included.includes(order.id)).reduce((sum, order) => sum + order.items.reduce((total, item) => total + item.quantity, 0), 0) ?? 0;
-  return <form className={styles.form} onSubmit={submit}>
+  return <><PriceOnlyImport onImported={onImported} /><form className={styles.form} onSubmit={submit}>
     <label className={styles.field}>Archivo de Microsip (.xlsx)
       <input name="file" type="file" accept=".xlsx" required disabled={busy} onChange={event => {
         setFile(event.target.files?.[0] ?? null); setPreview(null); setConfirmed(false); setMessage("");
@@ -90,5 +91,5 @@ export function CatalogImport({ onImported }: { onImported: () => Promise<void> 
     <button className="primary-admin-action import-new-action" disabled={busy || !file || Boolean(preview && !confirmed)} type="submit">
       {busy ? "Procesando…" : preview ? "Importar precios y stock con los apartados" : "Revisar Excel y pedidos"}
     </button>
-  </form>;
+  </form></>;
 }

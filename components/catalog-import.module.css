@@ -13,4 +13,13 @@
 .secondary { padding:12px; border:1px solid #81998d; border-radius:6px; background:white; color:#173a2d; text-align:left; cursor:pointer; }
 .notice { margin:0; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
 .form button:disabled { opacity:.6; cursor:wait; }
+.priceOnly { border:1px solid #c9d6cf; border-radius:8px; padding:14px; margin:0 0 16px; background:#f5f8f5; }
+.priceOnly summary { cursor:pointer; font-size:14px; font-weight:700; color:#173a2d; }
+.priceOnly[open]>summary { margin-bottom:12px; }
+.priceOnly h4 { margin:0 0 8px; font-size:14px; }
+.priceRows { max-height:330px; overflow:auto; border:1px solid #c9d6cf; border-radius:6px; background:white; }
+.priceRows table { width:100%; min-width:560px; border-collapse:collapse; font-size:13px; text-align:left; }
+.priceRows th,.priceRows td { padding:8px 10px; border-bottom:1px solid #e5ece8; }
+.priceRows td:nth-child(3),.priceRows td:nth-child(4) { white-space:nowrap; }
+.priceRows thead { position:sticky; top:0; background:#e8f1ea; }
 @media(max-width:600px) { .review { padding:12px; } .order { gap:10px; } }
